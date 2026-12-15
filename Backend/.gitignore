@@ -1,8 +1,0 @@
-node_modules/
-.env
-
-src/controllers/interview.controller.js
-src/middelwares/file.middelware.js
-src/models/interviewReport.model.js
-src/routes/interview.routes.js
-src/services/ai.service.js
