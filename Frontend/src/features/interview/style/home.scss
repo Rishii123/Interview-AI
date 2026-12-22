@@ -1,0 +1,133 @@
+.home {
+    width: 100%;
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 0.9fr);
+    gap: 1.25rem;
+    max-width: 1120px;
+    margin-inline: auto;
+    padding: 2rem;
+    align-items: stretch;
+
+    .left,
+    .right {
+        min-height: 520px;
+        padding: 1.25rem;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 1rem;
+        background: #1c2027;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+    }
+
+    .left {
+        display: flex;
+    }
+
+    textarea {
+        width: 100%;
+        height: 100%;
+        min-height: 180px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        outline: none;
+        padding: 1rem;
+        border-radius: 0.75rem;
+        background: #161a21;
+        color: whitesmoke;
+        font: inherit;
+        line-height: 1.6;
+        resize: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+        &::placeholder {
+            color: #8d96a5;
+        }
+
+        &:focus {
+            border-color: #e1034d;
+            box-shadow: 0 0 0 3px rgba(225, 3, 77, 0.12);
+        }
+    }
+
+    .right {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .right .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+
+        &:nth-of-type(2) {
+            flex: 1;
+        }
+
+        label {
+            color: #d7dbe2;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            padding: 0.7rem;
+            border: 1px dashed rgba(255, 255, 255, 0.18);
+            border-radius: 0.75rem;
+            background: #161a21;
+            color: #aeb5c1;
+            cursor: pointer;
+        }
+
+        input[type="file"]::file-selector-button {
+            margin-right: 0.75rem;
+            border: none;
+            border-radius: 0.55rem;
+            padding: 0.55rem 0.85rem;
+            background: #e1034d;
+            color: white;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+    }
+
+    .btn {
+        border: none;
+        border-radius: 0.75rem;
+        padding: 0.9rem 1.25rem;
+        background: #e1034d;
+        color: white;
+        font: inherit;
+        font-weight: 800;
+        cursor: pointer;
+        transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+
+        &:hover {
+            background: #f20a56;
+            box-shadow: 0 8px 24px rgba(225, 3, 77, 0.22);
+        }
+
+        &:active {
+            transform: translateY(1px);
+        }
+    }
+}
+
+@media (max-width: 760px) {
+    .home {
+        grid-template-columns: 1fr;
+        min-height: auto;
+        padding: 1rem;
+
+        .left,
+        .right {
+            min-height: 360px;
+        }
+
+        .left textarea {
+            min-height: 320px;
+        }
+    }
+}
