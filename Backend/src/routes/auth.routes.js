@@ -10,6 +10,7 @@ const authRouter=Router()
 authRouter.post("/register",authController.registerUserController)
 authRouter.post("/login",authController.loginUserController)
 authRouter.get("/logout",authController.logoutUserController)
+authRouter.post("/logout",authController.logoutUserController)
 
 
 //GET ME API-> USER KI DETAIL NIKAL K DEGA DB SE AUR RES M SEND KR DEGA
