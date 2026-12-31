@@ -56,10 +56,13 @@ async function generateInterviewReportController(req, res) {
 
     } catch (error) {
         console.error("Interview Report Error:", error);
+        const aiServiceStatus = error.status ?? error.statusCode;
+        const transientAiFailure = aiServiceStatus === 429 || aiServiceStatus === 503;
 
-        return res.status(500).json({
-            message: "Failed to generate interview report",
-            error: error.message
+        return res.status(transientAiFailure ? aiServiceStatus : 500).json({
+            message: transientAiFailure
+                ? "The AI service is temporarily busy or rate-limited. Please try again shortly."
+                : "Failed to generate interview report"
         });
     }
 }

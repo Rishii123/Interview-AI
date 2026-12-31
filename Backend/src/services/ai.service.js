@@ -3,6 +3,15 @@ const {z} = require("zod");
 const ai = new GoogleGenAI({
     apiKey: process.env.GOOGLE_GENAI_API_KEY,
 });
+const PRIMARY_MODEL = "gemini-3.5-flash-lite";
+const FALLBACK_MODEL = "gemini-3.1-flash-lite";
+const RETRY_OPTIONS = {
+    attempts: 3,
+    initialDelay: 1,
+    maxDelay: 3,
+    expBase: 2,
+    jitter: 0.2
+};
 
 //this schema is not for database but for AI to generate the interview report in a structured format. The AI will generate the report in this format and we will validate it using this schema.
 const interviewReportSchema = z.object({
@@ -29,21 +38,39 @@ const interviewReportSchema = z.object({
     title: z.string().describe("Title of the job for which the interview report is generated").min(1),
 });
 // const interviewReportSchemaJson = zodToJsonSchema(interviewReportSchema);
+async function generateContent(model, prompt) {
+    return ai.models.generateContent({
+        model,
+        contents:prompt,
+        config: {
+            responseMimeType: "application/json",
+            responseSchema: z.toJSONSchema(interviewReportSchema),
+            httpOptions: {
+                retryOptions: RETRY_OPTIONS
+            }
+        }
+    });
+}
+
 async function generateInterviewReport({resume, selfDescription, jobDescription}){
     const prompt=`Generate an interview report for a candidate with the following details:
                         Resume: ${resume}
                         Self Description: ${selfDescription}
                         Job Description: ${jobDescription}
     `
-    
-    const response = await ai.models.generateContent({
-        model: "gemini-3.5-flash-lite",
-        contents:prompt,
-        config: {
-            responseMimeType: "application/json",
-            responseSchema: z.toJSONSchema(interviewReportSchema)
+
+    let response;
+    try {
+        response = await generateContent(PRIMARY_MODEL, prompt);
+    } catch (error) {
+        const status = error?.status ?? error?.statusCode;
+        if (status !== 429 && status !== 503) {
+            throw error;
         }
-    });
+
+        console.warn(`Gemini model ${PRIMARY_MODEL} returned ${status}; trying fallback model ${FALLBACK_MODEL}.`);
+        response = await generateContent(FALLBACK_MODEL, prompt);
+    }
 
     if (!response.text) {
         throw new Error("AI returned an empty interview report");
